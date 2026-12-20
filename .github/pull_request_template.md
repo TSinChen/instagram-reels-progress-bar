@@ -6,6 +6,10 @@
 
 Related issue: <!-- #123, or "none" -->
 
+## Screenshots
+
+<!-- For changes to the popup or how the bar looks: before and after. Drag images into this box so GitHub hosts them. Delete this section if nothing visible changed. -->
+
 ## Verification
 
 - [ ] `npm test`, `npm run build` and `npm run build:firefox` pass
