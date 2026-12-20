@@ -5,7 +5,7 @@ title: Privacy Policy
 
 # Privacy Policy — Instagram Reels Progress Bar
 
-_Last updated: 2026-08-29_
+_Last updated: 2026-12-20_
 
 ## The short version
 
@@ -17,10 +17,11 @@ Instagram Reels Progress Bar draws a draggable seek bar over videos on `instagra
 
 ## What is stored
 
-The extension stores exactly four appearance preferences using the browser's extension storage API:
+The extension stores exactly five preferences using the browser's extension storage API:
 
 | Setting | Values |
 |---|---|
+| Enable progress bar | `true` or `false` |
 | Bar thickness | a number between 2 and 8 |
 | Handle size | a number between 8 and 20 |
 | Hover area height | a number between 8 and 32 |
@@ -40,7 +41,7 @@ Your browser keeps these in your own profile. If you have browser sync turned on
 
 | Permission | Why |
 |---|---|
-| `storage` | To remember the four appearance settings above. |
+| `storage` | To remember the five settings above. |
 | Host access to `instagram.com` | The extension needs to run on Instagram pages to find the video element and draw the seek bar over it. It runs on no other website. |
 
 ## Network activity
@@ -59,7 +60,7 @@ Questions about this policy: [open an issue](https://github.com/TSinChen/instagr
 
 # 隱私權政策 — Instagram Reels Progress Bar
 
-_最後更新：2026-08-29_
+_最後更新：2026-12-20_
 
 ## 一句話版本
 
@@ -71,10 +72,11 @@ Instagram Reels Progress Bar 在 `instagram.com` 的影片上畫一條可拖曳�
 
 ## 儲存了什麼
 
-擴充功能使用瀏覽器的擴充功能儲存 API 儲存四項外觀設定：
+擴充功能使用瀏覽器的擴充功能儲存 API 儲存五項設定：
 
 | 設定 | 可能的值 |
 |---|---|
+| 啟用進度條 | `true` 或 `false` |
 | 進度條粗細 | 2 到 8 之間的數字 |
 | 拖曳圓點大小 | 8 到 20 之間的數字 |
 | 感應區高度 | 8 到 32 之間的數字 |
@@ -94,7 +96,7 @@ Instagram Reels Progress Bar 在 `instagram.com` 的影片上畫一條可拖曳�
 
 | 權限 | 用途 |
 |---|---|
-| `storage` | 記住上述四項外觀設定。 |
+| `storage` | 記住上述五項設定。 |
 | `instagram.com` 的網站存取權 | 擴充功能需要在 Instagram 頁面上執行，才能找到影片元素並把進度條畫上去。它不會在其他任何網站執行。 |
 
 ## 網路行為

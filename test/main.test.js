@@ -538,6 +538,80 @@ describe('init wiring', () => {
   });
 });
 
+describe('enabled setting', () => {
+  let win;
+  let app;
+
+  beforeEach(() => {
+    document.body.innerHTML = '';
+    win = makeWin();
+  });
+
+  afterEach(() => {
+    if (app) app.teardown();
+    app = null;
+    document.body.innerHTML = '';
+  });
+
+  const flush = async () => {
+    await Promise.resolve();
+    await Promise.resolve();
+  };
+
+  it('a stored "disabled" stops the tracker, the loop and the bar', async () => {
+    addVideo();
+    const area = fakeArea({ [STORAGE_KEY]: { enabled: false } });
+    app = init({ doc: document, win, storageArea: area });
+    await flush();
+
+    expect(win.clearInterval).toHaveBeenCalled();
+    expect(win.cancelAnimationFrame).toHaveBeenCalled();
+    expect(win.frameCount()).toBe(0);
+    expect(host().style.display).not.toBe('block');
+  });
+
+  it('switching off while a video plays hides the bar and ignores pointer input', async () => {
+    const video = addVideo();
+    const area = fakeArea();
+    app = init({ doc: document, win, storageArea: area });
+    await flush();
+    win.tick();
+    expect(host().style.display).toBe('block');
+
+    await area.set({ [STORAGE_KEY]: { enabled: false } });
+    expect(host().style.display).toBe('none');
+    expect(win.frameCount()).toBe(0);
+
+    const hit = host().shadowRoot.querySelector('.hit');
+    hit.setPointerCapture = () => {};
+    const event = new Event('pointerdown', { bubbles: true, cancelable: true });
+    Object.assign(event, { clientX: 300, pointerId: 1 });
+    hit.dispatchEvent(event);
+    expect(video.currentTime).toBe(10);
+  });
+
+  it('switching back on finds the video again without a reload', async () => {
+    addVideo();
+    const area = fakeArea({ [STORAGE_KEY]: { enabled: false } });
+    app = init({ doc: document, win, storageArea: area });
+    await flush();
+    expect(win.frameCount()).toBe(0);
+
+    await area.set({ [STORAGE_KEY]: { enabled: true } });
+    expect(win.frameCount()).toBe(1);
+    win.tick();
+    expect(host().style.display).toBe('block');
+  });
+
+  it('teardown after switching off does not throw', async () => {
+    addVideo();
+    const area = fakeArea({ [STORAGE_KEY]: { enabled: false } });
+    const local = init({ doc: document, win, storageArea: area });
+    await flush();
+    expect(() => local.teardown()).not.toThrow();
+  });
+});
+
 describe('teardown', () => {
   let win;
 

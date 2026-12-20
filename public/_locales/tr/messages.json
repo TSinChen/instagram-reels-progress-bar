@@ -13,6 +13,9 @@
   "settingHitZone": {
     "message": "Etkin alan"
   },
+  "settingEnabled": {
+    "message": "İlerleme çubuğunu etkinleştir"
+  },
   "settingShowLabel": {
     "message": "Süreyi göster"
   },

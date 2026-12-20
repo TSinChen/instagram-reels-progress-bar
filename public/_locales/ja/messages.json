@@ -13,6 +13,9 @@
   "settingHitZone": {
     "message": "反応エリアの高さ"
   },
+  "settingEnabled": {
+    "message": "プログレスバーを有効にする"
+  },
   "settingShowLabel": {
     "message": "時間を表示"
   },
