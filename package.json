@@ -15,6 +15,7 @@
     "postinstall": "wxt prepare",
     "rename": "node tools/rename.mjs",
     "shots": "node tools/shots.mjs",
+    "shots:pr": "node tools/pr-shots.mjs",
     "zip:firefox": "wxt zip -b firefox --mv3"
   },
   "keywords": [],

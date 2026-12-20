@@ -26,6 +26,9 @@
 <script>
   // In-memory chrome APIs, only what the popup touches
   const memory = {};
+  // ?settings=<JSON> starts the popup from those settings, for screenshots of a given state
+  const seeded = new URLSearchParams(location.search).get('settings');
+  if (seeded) memory['igrc:settings'] = JSON.parse(seeded);
   const changeListeners = [];
   window.chrome = {
     i18n: {

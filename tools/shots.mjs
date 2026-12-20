@@ -5,11 +5,10 @@
 //
 //   node tools/shots.mjs
 //   CHROME_PATH="...\chrome.exe" node tools/shots.mjs
-import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, writeFileSync, rmSync, readdirSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
-import { tmpdir } from 'node:os';
 import { createStaticServer } from './serve.mjs';
+import { launchChrome, openPage, pngSize, waitFor } from './chrome.mjs';
 
 const PORT = 8231;
 const WIDTH = 1280;
@@ -155,109 +154,8 @@ const SHOTS = LOCALES.flatMap((locale) => [
   },
 ]);
 
-// ── Locating Chrome ──────────────────────────────────────
-
-function findChrome() {
-  if (process.env.CHROME_PATH) return process.env.CHROME_PATH;
-  const candidates = [
-    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
-    'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
-    join(process.env.LOCALAPPDATA || '', 'Google\\Chrome\\Application\\chrome.exe'),
-    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-    '/usr/bin/google-chrome',
-    '/usr/bin/chromium',
-  ];
-  const found = candidates.find((p) => p && existsSync(p));
-  if (!found) {
-    throw new Error('Chrome not found. Set CHROME_PATH to the executable.');
-  }
-  return found;
-}
-
-// ── Minimal CDP client ───────────────────────────────────
-
-class Cdp {
-  constructor(ws) {
-    this.ws = ws;
-    this.id = 0;
-    this.pending = new Map();
-    ws.addEventListener('message', (event) => {
-      const msg = JSON.parse(event.data);
-      if (msg.id && this.pending.has(msg.id)) {
-        const { resolve, reject } = this.pending.get(msg.id);
-        this.pending.delete(msg.id);
-        if (msg.error) reject(new Error(msg.error.message));
-        else resolve(msg.result);
-      }
-    });
-    // A Chrome that dies mid-command would otherwise leave every caller awaiting a
-    // promise that can never settle, and waitFor cannot time that out because it only
-    // sleeps between attempts
-    const abandon = (why) => {
-      const waiting = [...this.pending.values()];
-      this.pending.clear();
-      waiting.forEach(({ reject }) => reject(new Error(why)));
-    };
-    ws.addEventListener('close', () => abandon('CDP connection closed'));
-    ws.addEventListener('error', () => abandon('CDP connection failed'));
-  }
-
-  static async connect(url) {
-    const ws = new WebSocket(url);
-    await new Promise((resolve, reject) => {
-      ws.addEventListener('open', resolve, { once: true });
-      ws.addEventListener('error', () => reject(new Error('CDP connection failed')), { once: true });
-    });
-    return new Cdp(ws);
-  }
-
-  send(method, params = {}) {
-    if (this.ws.readyState !== WebSocket.OPEN) {
-      return Promise.reject(new Error('CDP connection is not open'));
-    }
-    const id = ++this.id;
-    this.ws.send(JSON.stringify({ id, method, params }));
-    return new Promise((resolve, reject) => this.pending.set(id, { resolve, reject }));
-  }
-
-  /** Evaluates an expression that resolves to a value. */
-  async run(expression) {
-    const { result, exceptionDetails } = await this.send('Runtime.evaluate', {
-      expression,
-      awaitPromise: true,
-      returnByValue: true,
-    });
-    if (exceptionDetails) throw new Error(exceptionDetails.text || 'page threw');
-    return result.value;
-  }
-
-  close() {
-    this.ws.close();
-  }
-}
-
-async function waitFor(fn, { tries = 60, gap = 250, what = 'condition' } = {}) {
-  for (let i = 0; i < tries; i += 1) {
-    try {
-      const value = await fn();
-      if (value) return value;
-    } catch {
-      // Not ready yet
-    }
-    await new Promise((r) => setTimeout(r, gap));
-  }
-  throw new Error(`timed out waiting for ${what}`);
-}
-
-/** Reads the dimensions from the PNG header. */
-function pngSize(buffer) {
-  if (buffer.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a') return null;
-  return { width: buffer.readUInt32BE(16), height: buffer.readUInt32BE(20) };
-}
-
 // ── Main ─────────────────────────────────────────────────
 
-const profileDir = join(tmpdir(), `igpb-shots-${process.pid}`);
 let server;
 let chrome;
 let failures = 0;
@@ -266,40 +164,10 @@ try {
   server = await createStaticServer(PORT);
   console.log(`serving http://localhost:${PORT}`);
 
-  // A Chrome left over from an interrupted run would answer on this port, and the
-  // script would silently drive that browser instead of the one it spawns
-  const inUse = await fetch(`http://localhost:${DEBUG_PORT}/json/version`)
-    .then(() => true)
-    .catch(() => false);
-  if (inUse) {
-    throw new Error(`Something is already listening on ${DEBUG_PORT}. Close the leftover Chrome and retry.`);
-  }
+  chrome = await launchChrome({ debugPort: DEBUG_PORT, width: WIDTH, height: HEIGHT, name: 'igpb-shots' });
+  console.log(`${chrome.version.Browser}\n`);
 
-  chrome = spawn(findChrome(), [
-    `--remote-debugging-port=${DEBUG_PORT}`,
-    `--user-data-dir=${profileDir}`,
-    '--headless=new',
-    `--window-size=${WIDTH},${HEIGHT}`,
-    '--hide-scrollbars',
-    '--no-first-run',
-    '--no-default-browser-check',
-    '--disable-background-networking',
-    'about:blank',
-  ], { stdio: 'ignore' });
-
-  const version = await waitFor(
-    async () => (await fetch(`http://localhost:${DEBUG_PORT}/json/version`)).json(),
-    { what: 'Chrome to start' },
-  );
-  console.log(`${version.Browser}\n`);
-
-  const cdp = await Cdp.connect(version.webSocketDebuggerUrl);
-  const { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank' });
-  const pageWs = `ws://localhost:${DEBUG_PORT}/devtools/page/${targetId}`;
-  const page = await Cdp.connect(pageWs);
-
-  await page.send('Page.enable');
-  await page.send('Runtime.enable');
+  const { browser: cdp, page } = await openPage(chrome.version, DEBUG_PORT);
   await page.send('Emulation.setDeviceMetricsOverride', {
     width: WIDTH,
     height: HEIGHT,
@@ -343,13 +211,8 @@ try {
   page.close();
   cdp.close();
 } finally {
-  if (chrome) chrome.kill();
+  if (chrome) chrome.stop();
   if (server) server.close();
-  try {
-    rmSync(profileDir, { recursive: true, force: true });
-  } catch {
-    // Chrome may still hold a handle
-  }
 }
 
 if (failures) {

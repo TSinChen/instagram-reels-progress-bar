@@ -6,9 +6,9 @@
 
 Related issue: <!-- #123, or "none" -->
 
-## Screenshots
+## Screenshots (only if the popup or the bar looks different)
 
-<!-- For changes to the popup or how the bar looks: before and after. Drag images into this box so GitHub hosts them. Delete this section if nothing visible changed. -->
+<!-- Before and after. `npm run shots:pr` captures the popup and the bar on a mock Reel into .output/pr-shots/; add `-- --settings '{"barThickness":6}'` for a given state. Drag the images into this box so GitHub hosts them. Delete this section if nothing visible changed. -->
 
 ## Verification
 
