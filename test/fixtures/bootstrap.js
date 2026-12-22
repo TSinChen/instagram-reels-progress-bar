@@ -44,5 +44,19 @@ document.querySelectorAll('video[data-duration]').forEach((el) => {
   });
 });
 
-init();
+/**
+ * ?settings=<JSON> runs the overlay with those settings, for screenshots of a given state.
+ * Without it the overlay gets no storage area and uses the defaults, as before.
+ */
+function seededStorageArea() {
+  const seeded = new URLSearchParams(location.search).get('settings');
+  if (!seeded) return null;
+  const data = { 'igrc:settings': JSON.parse(seeded) };
+  return {
+    async get(key) { return key in data ? { [key]: data[key] } : {}; },
+    async set(patch) { Object.assign(data, patch); },
+  };
+}
+
+init({ storageArea: seededStorageArea() });
 window.__igrcReady = true;
