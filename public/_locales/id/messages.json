@@ -13,6 +13,9 @@
   "settingHitZone": {
     "message": "Tinggi area aktif"
   },
+  "settingEnabled": {
+    "message": "Aktifkan bilah progres"
+  },
   "settingShowLabel": {
     "message": "Tampilkan waktu"
   },

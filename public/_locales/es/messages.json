@@ -13,6 +13,9 @@
   "settingHitZone": {
     "message": "Altura del área activa"
   },
+  "settingEnabled": {
+    "message": "Activar barra de progreso"
+  },
   "settingShowLabel": {
     "message": "Mostrar tiempo"
   },

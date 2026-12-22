@@ -13,6 +13,9 @@
   "settingHitZone": {
     "message": "感應區高度"
   },
+  "settingEnabled": {
+    "message": "啟用進度條"
+  },
   "settingShowLabel": {
     "message": "顯示時間標籤"
   },

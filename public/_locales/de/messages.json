@@ -13,6 +13,9 @@
   "settingHitZone": {
     "message": "Hover-Bereich"
   },
+  "settingEnabled": {
+    "message": "Fortschrittsleiste aktivieren"
+  },
   "settingShowLabel": {
     "message": "Zeitanzeige"
   },

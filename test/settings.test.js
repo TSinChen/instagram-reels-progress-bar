@@ -99,6 +99,13 @@ describe('normalizeSettings', () => {
     expect(normalizeSettings({ showLabel: 'false' }).showLabel).toBe(DEFAULTS.showLabel);
   });
 
+  it('enabled defaults to on and accepts booleans only', () => {
+    expect(normalizeSettings({}).enabled).toBe(true);
+    expect(normalizeSettings({ enabled: false }).enabled).toBe(false);
+    expect(normalizeSettings({ enabled: 'false' }).enabled).toBe(true);
+    expect(normalizeSettings({ enabled: 0 }).enabled).toBe(true);
+  });
+
   it('drops unknown fields', () => {
     const result = normalizeSettings({ barThickness: 4, injected: 1, color: 'red' });
     expect(result).toEqual({ ...DEFAULTS, barThickness: 4 });
@@ -160,7 +167,7 @@ describe('createSettingsStore', () => {
   });
 
   it('loads stored settings', async () => {
-    const saved = { hitZoneHeight: 20, showLabel: false, barThickness: 6, handleSize: 16 };
+    const saved = { enabled: false, hitZoneHeight: 20, showLabel: false, barThickness: 6, handleSize: 16 };
     const store = createSettingsStore(fakeArea({ [STORAGE_KEY]: saved }));
     expect(await store.load()).toEqual(saved);
   });

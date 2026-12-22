@@ -13,6 +13,9 @@
   "settingHitZone": {
     "message": "Зона наведения"
   },
+  "settingEnabled": {
+    "message": "Включить полосу прогресса"
+  },
   "settingShowLabel": {
     "message": "Показывать время"
   },

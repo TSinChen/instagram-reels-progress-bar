@@ -13,6 +13,9 @@
   "settingHitZone": {
     "message": "हॉवर एरिया की ऊँचाई"
   },
+  "settingEnabled": {
+    "message": "प्रोग्रेस बार चालू करें"
+  },
   "settingShowLabel": {
     "message": "समय दिखाएँ"
   },

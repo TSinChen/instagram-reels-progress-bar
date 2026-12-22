@@ -13,6 +13,10 @@
   "settingHitZone": {
     "message": "Hover area"
   },
+  "settingEnabled": {
+    "message": "Enable progress bar",
+    "description": "Master switch in the settings popup. Off hides the progress bar on Instagram entirely."
+  },
   "settingShowLabel": {
     "message": "Show time label"
   },

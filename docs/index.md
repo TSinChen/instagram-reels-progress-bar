@@ -37,7 +37,7 @@ Useful details to include: the page you were on (Reels, feed, a post, Explore), 
 
 ## Privacy
 
-No data collection of any kind. No analytics, no telemetry, no servers, no network requests. The only thing stored is your appearance settings, kept in your own browser profile.
+No data collection of any kind. No analytics, no telemetry, no servers, no network requests. The only thing stored is your settings, kept in your own browser profile.
 
 [Full privacy policy](privacy)
 
@@ -73,7 +73,7 @@ Instagram 會不定期改版。如果進度條不見了或行為怪怪的，請[
 
 ## 隱私
 
-不蒐集任何資料。沒有分析工具、沒有遙測、沒有伺服器、不發任何網路請求。唯一儲存的是你的外觀設定，存在你自己的瀏覽器設定檔裡。
+不蒐集任何資料。沒有分析工具、沒有遙測、沒有伺服器、不發任何網路請求。唯一儲存的是你的設定，存在你自己的瀏覽器設定檔裡。
 
 [完整隱私權政策](privacy)
 

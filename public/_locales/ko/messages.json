@@ -13,6 +13,9 @@
   "settingHitZone": {
     "message": "반응 영역 높이"
   },
+  "settingEnabled": {
+    "message": "진행 바 사용"
+  },
   "settingShowLabel": {
     "message": "시간 표시"
   },

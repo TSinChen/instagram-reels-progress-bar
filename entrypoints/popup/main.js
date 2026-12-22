@@ -53,6 +53,7 @@ const store = createSettingsStore(chrome.storage.sync);
 
 const statusEl = document.getElementById('status');
 const showLabelEl = document.getElementById('showlabel');
+const enabledEl = document.getElementById('enabled');
 
 /**
  * Writes are deferred rather than issued per event. Holding an arrow key on a slider
@@ -80,6 +81,9 @@ function paint(settings) {
     readoutEl.textContent = `${settings[key]}px`;
   }
   showLabelEl.checked = settings.showLabel;
+  enabledEl.checked = settings.enabled;
+  // The other controls stay usable, so the look can be set up before switching back on
+  document.body.classList.toggle('is-disabled', !settings.enabled);
   bar.applySettings(settings);
 }
 
@@ -123,6 +127,7 @@ for (const { key, inputEl } of SLIDERS) {
 }
 
 showLabelEl.addEventListener('change', () => update({ showLabel: showLabelEl.checked }));
+enabledEl.addEventListener('change', () => update({ enabled: enabledEl.checked }));
 
 document.getElementById('reset').addEventListener('click', () => update({ ...DEFAULTS }));
 

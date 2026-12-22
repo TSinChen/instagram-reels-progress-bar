@@ -119,6 +119,25 @@ body {
   color: var(--text);
 }
 
+/* The master switch is set apart from the appearance settings it governs */
+.field-master {
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+/* Switched off: everything but the master switch recedes */
+.stage,
+.field:not(.field-master) {
+  transition: opacity 140ms ease;
+}
+
+.is-disabled .stage,
+.is-disabled .field:not(.field-master),
+/* The preview bar is its own host on body, outside .stage */
+.is-disabled [data-igrc="host"] {
+  opacity: 0.4;
+}
+
 /* ── Sliders ───────────────────────────────── */
 
 input[type="range"] {
