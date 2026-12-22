@@ -1,6 +1,10 @@
 name: CI
 
-on: pull_request
+on:
+  pull_request:
+  # A merge to master also runs the checks, and keeps the builds as artifacts
+  push:
+    branches: [master]
 
 permissions:
   contents: read
@@ -23,3 +27,22 @@ jobs:
         run: npm run build
       - name: Build for Firefox
         run: npm run build:firefox
+
+      # Only merged code: a pull request build would be a contributor's code packaged for
+      # whoever downloads it. Unsigned and unpacked, for loading by hand, not for the stores.
+      - name: Keep the Chrome and Edge build
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@v7
+        with:
+          name: chrome-mv3-${{ github.sha }}
+          path: .output/chrome-mv3/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Keep the Firefox build
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@v7
+        with:
+          name: firefox-mv3-${{ github.sha }}
+          path: .output/firefox-mv3/
+          if-no-files-found: error
+          retention-days: 7

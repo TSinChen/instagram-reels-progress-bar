@@ -33,6 +33,8 @@ Open `chrome://extensions`, turn on Developer mode, choose **Load unpacked**, an
 
 For development, `npm run dev` launches a Chrome instance with the extension loaded and reloads it when `lib/` changes.
 
+Every merge to `master` also keeps both builds for 7 days. Open the CI run under [Actions](https://github.com/TSinChen/instagram-reels-progress-bar/actions/workflows/ci.yml?query=branch%3Amaster), download `chrome-mv3-…` or `firefox-mv3-…` at the bottom of the page (a GitHub login is required), unzip it, and load the folder as above.
+
 ## Settings
 
 Click the toolbar icon. No code changes needed.
