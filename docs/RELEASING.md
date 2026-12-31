@@ -47,8 +47,8 @@ behavior changed by the release and record the browser and page tested.
    git tag -a "v$version" -m "Version $version" && git push origin "refs/tags/v$version"
    ```
 
-2. Create a draft GitHub Release for the tag. Copy the release notes from the
-   PR and mention contributors by GitHub handle.
+2. Create a draft GitHub Release for the tag, as described in
+   [GitHub Release notes](#github-release-notes).
 3. Submit the verified archives to the stores. For AMO, include the source
    archive and the [README build instructions](../README.md#reproducing-a-released-build).
 4. Confirm the new version is live on every store receiving the update.
@@ -59,28 +59,20 @@ the same PR and verification steps. Keep the existing tag on the original commit
 
 ## GitHub Release notes
 
-Use the release tag as the title. Write one bullet per user-visible change and
-group PRs for the same change on that line. In the Thanks section, use one line
-per contributor and mention their GitHub handle. Keep only the store links where
-this version is live. Put the tag comparison on the final line for the full
-commit history. Replace `PREVIOUS_TAG` and `CURRENT_TAG` with the exact tags,
-including the `v` prefix.
+Generate the draft after fetching tags. It reads the version from `package.json`
+and lists the pull requests merged since the previous release tag:
 
-```markdown
-## What's changed
-
-- Describe the change users will notice. (#PR_NUMBER, #FOLLOW_UP_PR_NUMBER)
-
-## Thanks
-
-- @USERNAME for reporting and fixing the issue. (#PR_NUMBER)
-- @ANOTHER_USERNAME for the follow-up fix. (#FOLLOW_UP_PR_NUMBER)
-
-## Get the update
-
-- [Chrome Web Store](https://chromewebstore.google.com/detail/instagram-reels-progress/jahkjaheehohdaehigjiekbfliegofdo)
-- [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/instagram-reels-progress-/ccbcbdolidnclfmghoikhlgpnjhdcjja)
-- [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/instagram-reels-progress-bar/)
-
-**Full changelog:** [PREVIOUS_TAG...CURRENT_TAG](https://github.com/TSinChen/instagram-reels-progress-bar/compare/PREVIOUS_TAG...CURRENT_TAG)
+```bash
+git fetch --tags
+npm run release:notes
 ```
+
+Edit `.output/release-notes.md`. Write one bullet per user-visible change, group
+PRs for the same change on that line, and delete the rest. In the Thanks section,
+use one line per contributor. Keep only the store links where this version is
+live. The command prints the `gh release create` line, which first runs
+`npm run release:notes -- --check` to catch anything left unfinished. Use the
+release tag as the title.
+
+The section order and links are defined in `tools/release-notes.mjs`; change the
+format there.
