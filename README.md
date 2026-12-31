@@ -73,6 +73,7 @@ npm run zip          # packaged for the Chrome Web Store and Edge Add-ons
 npm run zip:firefox  # packaged for AMO, alongside the source archive AMO requires
 npm run shots      # regenerate the store screenshots
 npm run shots:pr   # popup and bar screenshots for a pull request, into .output/pr-shots/
+npm run release:notes  # draft the GitHub Release notes, into .output/release-notes.md
 npm run icons      # regenerate the icons
 npm run rename     # change the extension name everywhere at once
 ```
