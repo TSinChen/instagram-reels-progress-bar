@@ -67,6 +67,10 @@ git fetch --tags
 npm run release:notes
 ```
 
+Pull requests labelled `skip-release-notes` are left out, and the command says
+which. Label changes users will not notice, such as CI, tooling, dependency and
+documentation updates.
+
 Edit `.output/release-notes.md`. Write one bullet per user-visible change, group
 PRs for the same change on that line, and delete the rest. In the Thanks section,
 use one line per contributor. Keep only the store links where this version is
