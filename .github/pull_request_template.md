@@ -1,4 +1,5 @@
 <!-- See CONTRIBUTING.md. For a new feature or a larger change, open a Change proposal issue first. -->
+<!-- If users will not notice this change (CI, tooling, dependencies, docs), label it skip-release-notes. -->
 
 ## What changed and why
 

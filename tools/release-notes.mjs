@@ -5,13 +5,17 @@
 //   npm run release:notes -- --force    overwrite a draft you have edited
 //   npm run release:notes -- --check    fail if the draft is unfinished
 //
-// Author handles come from the gh CLI; without it they are left as @USERNAME.
+// Pull requests labelled skip-release-notes are left out.
+//
+// Author handles and labels come from the gh CLI. Without it, every pull request is listed
+// and the handles are left as @USERNAME.
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const OUT = '.output/release-notes.md';
+const SKIP_LABEL = 'skip-release-notes';
 const REPO = 'https://github.com/TSinChen/instagram-reels-progress-bar';
 const PLACEHOLDER = /TODO|@USERNAME/;
 const HEADINGS = ["## What's changed", '## Thanks', '## Get the update'];
@@ -50,6 +54,12 @@ export function parseMerges(messages) {
     if (/^chore(\(.+\))?: (release|bump version)/i.test(title)) return [];
     return [{ number: Number(number), title }];
   });
+}
+
+/** Splits off the pull requests users will not notice. Unknown labels keep a PR listed. */
+export function splitSkipped(pulls) {
+  const skipped = pulls.filter((p) => p.labels?.includes(SKIP_LABEL));
+  return { listed: pulls.filter((p) => !skipped.includes(p)), skipped };
 }
 
 export function renderNotes({ previous, current, pulls }) {
@@ -92,14 +102,16 @@ export function problemsIn(notes, current) {
 
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' });
 
-function authorOf(number) {
+/** The author and labels of a pull request, or nothing when gh cannot tell. */
+function detailsOf(number) {
   try {
-    return execFileSync('gh', ['api', `repos/{owner}/{repo}/pulls/${number}`, '--jq', '.user.login'], {
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'ignore'],
-    }).trim() || undefined;
+    const json = execFileSync('gh', [
+      'api', `repos/{owner}/{repo}/pulls/${number}`,
+      '--jq', '{author: .user.login, labels: [.labels[].name]}',
+    ], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+    return JSON.parse(json);
   } catch {
-    return undefined;
+    return {};
   }
 }
 
@@ -135,13 +147,15 @@ function main(args) {
   const messages = git('log', '--merges', '--format=%s%n%b%x00', `${previous}..${end}`)
     .split('\0')
     .filter((message) => message.trim());
-  const pulls = parseMerges(messages).map((p) => ({ ...p, author: authorOf(p.number) }));
+  const { listed, skipped } = splitSkipped(
+    parseMerges(messages).map((p) => ({ ...p, ...detailsOf(p.number) })),
+  );
 
   mkdirSync(dirname(OUT), { recursive: true });
-  writeFileSync(OUT, renderNotes({ previous, current, pulls }));
+  writeFileSync(OUT, renderNotes({ previous, current, pulls: listed }));
 
-  console.log(`wrote ${OUT}: ${pulls.length} pull requests in ${previous}..${end}
-
+  console.log(`wrote ${OUT}: ${listed.length} pull requests in ${previous}..${end}
+${skipped.map((p) => `skipped (${SKIP_LABEL}): #${p.number} ${p.title}\n`).join('')}
 Edit it: keep only what users will notice, and replace every TODO.
 Then create the draft release:
 

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { previousTag, parseMerges, renderNotes, problemsIn } from '../tools/release-notes.mjs';
+import { previousTag, parseMerges, splitSkipped, renderNotes, problemsIn } from '../tools/release-notes.mjs';
 
 const merge = (n, title) => `Merge pull request #${n} from someone/branch\n${title}\n`;
 
@@ -23,6 +23,19 @@ describe('parseMerges', () => {
       "Merge branch 'master' into topic",
     ];
     expect(parseMerges(messages)).toEqual([{ number: 20, title: 'feat: add a switch' }]);
+  });
+});
+
+describe('splitSkipped', () => {
+  it('leaves out only the labelled pull requests', () => {
+    const pulls = [
+      { number: 1, labels: ['bug'] },
+      { number: 2, labels: ['bug', 'skip-release-notes'] },
+      { number: 3 },
+    ];
+    const { listed, skipped } = splitSkipped(pulls);
+    expect(listed.map((p) => p.number)).toEqual([1, 3]);
+    expect(skipped.map((p) => p.number)).toEqual([2]);
   });
 });
 
