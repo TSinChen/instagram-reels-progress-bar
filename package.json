@@ -13,6 +13,7 @@
     "build:firefox": "wxt build -b firefox --mv3",
     "zip": "wxt zip",
     "postinstall": "wxt prepare",
+    "prepare": "node tools/install-hooks.mjs",
     "rename": "node tools/rename.mjs",
     "shots": "node tools/shots.mjs",
     "shots:pr": "node tools/pr-shots.mjs",

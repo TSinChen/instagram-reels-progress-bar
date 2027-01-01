@@ -21,7 +21,7 @@ When fixing a bug, add a regression test if the behavior can be reproduced in th
 
 ## Write commit messages
 
-Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), such as `fix: keep the bar inside the video`. Start the description in lowercase and leave off the final period. GitHub Actions checks every commit in a pull request. To run the same check yourself, with `origin` pointing to your up-to-date fork:
+Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), such as `fix: keep the bar inside the video`. Start the description in lowercase and leave off the final period. `npm ci` installs a Git hook that checks each message as you commit, and GitHub Actions checks every commit in a pull request. To check the whole branch yourself, with `origin` pointing to your up-to-date fork:
 
 ```bash
 npx commitlint --from origin/master
