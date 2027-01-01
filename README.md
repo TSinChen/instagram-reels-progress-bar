@@ -71,7 +71,7 @@ npm run build
 npm run build:firefox
 npm run zip          # packaged for the Chrome Web Store and Edge Add-ons
 npm run zip:firefox  # packaged for AMO, alongside the source archive AMO requires
-npm run shots      # regenerate the store screenshots
+npm run shots      # regenerate the store screenshots and promotional tiles
 npm run shots:pr   # popup and bar screenshots for a pull request, into .output/pr-shots/
 npm run release:notes  # draft the GitHub Release notes, into .output/release-notes.md
 npm run icons      # regenerate the icons
@@ -90,11 +90,12 @@ node tools/serve.mjs
 | `/test/fixtures/mock-instagram-bundle.html` | The same, loading the built output under a strict CSP |
 | `/test/fixtures/popup-preview.html?locale=zh_TW` | The settings popup, with the Chrome APIs backed by in-memory stubs |
 | `/test/fixtures/store-shot.html?copy=en` | 1280×800 store screenshot layout |
+| `/test/fixtures/store-shot.html?tile=small` | The same Reel as a promotional tile; `tile=marquee` for the large one |
 | `/test/fixtures/store-shot-settings.html?copy=en` | The settings screenshot |
 
 Every `<video>` in these pages is a real element with its media properties stubbed, so results are deterministic and no video file is needed.
 
-`npm run shots` drives the last two headlessly and asserts on the result before writing: the bar must be hovered, aligned to the video, clipped to its corners, and the output must be 1280×800. A failure exits non-zero and leaves the existing files untouched.
+`npm run shots` drives the last three headlessly and asserts on the result before writing: the bar must be hovered, aligned to the video, clipped to its corners, and the output must be the size the store asks for. A failure exits non-zero and leaves the existing files untouched. To regenerate some of them, pass part of the file name: `npm run shots -- promo`.
 
 ## Reproducing a released build
 
