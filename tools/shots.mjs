@@ -156,7 +156,8 @@ const SCREENSHOTS = LOCALES.flatMap((locale) => [
   },
 ]);
 
-// The store takes one of each for every language.
+// The store takes one of each for every language. The layout is the page size in CSS
+// pixels, in the same shape as the image, and is scaled down to it on capture.
 const TILES = [
   {
     file: 'promo-small.png',
@@ -164,6 +165,7 @@ const TILES = [
     prepare: HOVER_BAR,
     width: 440,
     height: 280,
+    layout: { width: 1177, height: 749 },
   },
   {
     file: 'promo-marquee.png',
@@ -171,7 +173,7 @@ const TILES = [
     prepare: HOVER_BAR,
     width: 1400,
     height: 560,
-    scale: 2,
+    layout: { width: 2000, height: 800 },
   },
 ];
 
@@ -199,13 +201,13 @@ try {
   mkdirSync(OUT_DIR, { recursive: true });
 
   for (const shot of SHOTS) {
-    const { width = WIDTH, height = HEIGHT, scale = 1 } = shot;
+    const { width = WIDTH, height = HEIGHT } = shot;
+    const layout = shot.layout || { width, height };
     process.stdout.write(`${shot.file.padEnd(22)}`);
 
     await page.send('Emulation.setDeviceMetricsOverride', {
-      width: width / scale,
-      height: height / scale,
-      deviceScaleFactor: scale,
+      ...layout,
+      deviceScaleFactor: width / layout.width,
       mobile: false,
     });
     await page.send('Page.navigate', { url: `http://localhost:${PORT}${shot.path}` });
