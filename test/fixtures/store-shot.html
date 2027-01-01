@@ -104,19 +104,24 @@
      Not global: CJK other than Korean must stay free to break anywhere. */
   html[lang="ko"] .copy { word-break: keep-all; }
 
-  /* Promotional tiles. The Reel keeps its size and the whole page is scaled down on
-     capture, so everything on it stays in proportion to the bar. */
-  .tile { width: 100vw; height: 100vh; gap: 0; padding: 0; justify-content: start; }
+  /* Promotional tiles. The Reel keeps its size and runs off the top, and the whole page is
+     scaled to the image on capture. Everything on the Reel stays in proportion to the bar,
+     and the bar stays large enough to see. */
+  .tile { position: relative; display: block; width: 100vw; height: 100vh; padding: 0; }
+  .tile .phone { position: absolute; }
+  .tile .copy { position: absolute; top: 50%; transform: translateY(-50%); }
   .tile .copy h1 { margin: 0; }
-  .tile .copy p { margin: 36px 0 0; font-size: 50px; line-height: 1.2; }
+  .tile .copy p { margin: 28px 0 0; font-size: 37px; line-height: 1.6; }
 
-  .tile-small { padding-left: 74px; grid-template-columns: 372px 500px; column-gap: 88px; }
-  .tile-small .copy h1 { font-size: 84px; }
+  .tile-small .phone { left: 34px; bottom: 32px; }
+  .tile-small .copy { left: 442px; width: 280px; }
+  .tile-small .copy h1 { font-size: 47px; }
   /* Unreadable at the size the store shows this tile at */
   .tile-small .copy p { display: none; }
 
-  .tile-marquee { padding-left: 330px; grid-template-columns: 372px 800px; column-gap: 200px; }
-  .tile-marquee .copy h1 { width: 720px; font-size: 124px; }
+  .tile-marquee .phone { left: 200px; bottom: 44px; }
+  .tile-marquee .copy { left: 690px; width: 540px; }
+  .tile-marquee .copy h1 { font-size: 92px; }
 </style>
 </head>
 <body>

@@ -165,7 +165,7 @@ const TILES = [
     prepare: HOVER_BAR,
     width: 440,
     height: 280,
-    layout: { width: 1177, height: 749 },
+    layout: { width: 737, height: 469 },
   },
   {
     file: 'promo-marquee.png',
@@ -173,7 +173,6 @@ const TILES = [
     prepare: HOVER_BAR,
     width: 1400,
     height: 560,
-    layout: { width: 2000, height: 800 },
   },
 ];
 
