@@ -1,9 +1,11 @@
-// Generates the 1280x800 Chrome Web Store screenshots.
+// Generates the store images: the 1280x800 screenshots and the promotional tiles. Both
+// show the same mock Reel with the real bar on it, so they cannot drift apart.
 //
 // Every shot is asserted before it is written. A failure exits non-zero and leaves the
 // existing files untouched. Serves the fixtures itself and drives Chrome over CDP.
 //
 //   node tools/shots.mjs
+//   node tools/shots.mjs promo           only the files whose name contains "promo"
 //   CHROME_PATH="...\chrome.exe" node tools/shots.mjs
 import { mkdirSync, writeFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -139,7 +141,7 @@ const CHECK_POPUP = `(async () => {
 // nobody can explain.
 const LOCALES = readdirSync('public/_locales').sort();
 
-const SHOTS = LOCALES.flatMap((locale) => [
+const SCREENSHOTS = LOCALES.flatMap((locale) => [
   {
     file: `screenshot-1-${locale}.png`,
     path: `/test/fixtures/store-shot.html?copy=${locale}&still=1`,
@@ -153,6 +155,33 @@ const SHOTS = LOCALES.flatMap((locale) => [
     prepare: CHECK_POPUP,
   },
 ]);
+
+// The store takes one of each for every language. The layout is the page size in CSS
+// pixels, in the same shape as the image, and is scaled down to it on capture.
+const TILES = [
+  {
+    file: 'promo-small.png',
+    path: '/test/fixtures/store-shot.html?tile=small&still=1',
+    prepare: HOVER_BAR,
+    width: 440,
+    height: 280,
+    layout: { width: 737, height: 469 },
+  },
+  {
+    file: 'promo-marquee.png',
+    path: '/test/fixtures/store-shot.html?tile=marquee&still=1',
+    prepare: HOVER_BAR,
+    width: 1400,
+    height: 560,
+  },
+];
+
+const only = process.argv[2] || '';
+const SHOTS = [...SCREENSHOTS, ...TILES].filter((shot) => shot.file.includes(only));
+if (!SHOTS.length) {
+  console.error(`No store image has "${only}" in its name.`);
+  process.exit(1);
+}
 
 // ── Main ─────────────────────────────────────────────────
 
@@ -168,18 +197,18 @@ try {
   console.log(`${chrome.version.Browser}\n`);
 
   const { browser: cdp, page } = await openPage(chrome.version, DEBUG_PORT);
-  await page.send('Emulation.setDeviceMetricsOverride', {
-    width: WIDTH,
-    height: HEIGHT,
-    deviceScaleFactor: 1,
-    mobile: false,
-  });
-
   mkdirSync(OUT_DIR, { recursive: true });
 
   for (const shot of SHOTS) {
+    const { width = WIDTH, height = HEIGHT } = shot;
+    const layout = shot.layout || { width, height };
     process.stdout.write(`${shot.file.padEnd(22)}`);
 
+    await page.send('Emulation.setDeviceMetricsOverride', {
+      ...layout,
+      deviceScaleFactor: width / layout.width,
+      mobile: false,
+    });
     await page.send('Page.navigate', { url: `http://localhost:${PORT}${shot.path}` });
     await waitFor(() => page.run('document.readyState === "complete"'), { what: `${shot.file} to load` });
 
@@ -193,8 +222,8 @@ try {
     const { data } = await page.send('Page.captureScreenshot', { format: 'png' });
     const buffer = Buffer.from(data, 'base64');
     const size = pngSize(buffer);
-    if (!size || size.width !== WIDTH || size.height !== HEIGHT) {
-      console.log(`x expected ${WIDTH}x${HEIGHT}, got ${size ? `${size.width}x${size.height}` : 'a non-PNG'}`);
+    if (!size || size.width !== width || size.height !== height) {
+      console.log(`x expected ${width}x${height}, got ${size ? `${size.width}x${size.height}` : 'a non-PNG'}`);
       failures += 1;
       continue;
     }
